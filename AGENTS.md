@@ -61,6 +61,19 @@ Do not pass `--include-seed`.
 
 ### Known limits
 
-- No custom email sender. Supabase's built-in one only reaches the project's own team, so sign-up with email confirmation on fails for everyone else.
+- No custom email sender, so email confirmation is turned off in production for now. Anyone can sign up with an address that is not theirs.
 - No password reset, comment editing or task reordering.
 - No backups and no security review. A free Supabase project pauses after a week without activity.
+
+## Turning email confirmation back on
+
+Supabase's built-in sender only reaches the project's own team, so connect a sender first. These steps are in the Supabase dashboard and have not been tried yet.
+
+1. Pick a sender. Gmail with an app password needs no domain and suits a demo (use an account made just for this; it needs 2-Step Verification). A service such as Resend needs your own domain and suits real users.
+2. **Authentication → Emails → SMTP Settings**: enter the sender. For Gmail: host `smtp.gmail.com`, port `465`, the full address as username, the app password as password.
+3. **Authentication → Emails → Templates → Confirm signup**: point the link to
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+4. **Authentication → URL Configuration**: Site URL is `https://bodh-flame.vercel.app`.
+5. Turn **Confirm email** on under **Authentication → Sign In / Providers**, then sign up with an address outside the Supabase team to test.
+
+The account owner types the SMTP password into Supabase. Never put it in the repository.
